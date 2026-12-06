@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词分 · 雅思核心词汇</title>
+<meta name="description" content="词分：免费开源的雅思核心词汇领读与自测，按词频分单元，英音/美音开放发音。">
+<style>
+:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#0b6e4f;--acc2:#e8f3ee;--warn:#b5482a;--hl:#fff4c2}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--ink:#eee;--mute:#a0a0a5;--line:#333;--acc:#4cc59a;--acc2:#1d2e27;--warn:#ff8a6b;--hl:#3a3415}}
+:root[data-theme=light]{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#0b6e4f;--acc2:#e8f3ee;--warn:#b5482a;--hl:#fff4c2}
+:root[data-theme=dark]{--bg:#141414;--card:#1e1e1e;--ink:#eee;--mute:#a0a0a5;--line:#333;--acc:#4cc59a;--acc2:#1d2e27;--warn:#ff8a6b;--hl:#3a3415}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:20px;margin:0}
+h1 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:40px}
+button{cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+input[type=search]{flex:1;min-width:140px}
+.tabs{display:flex;gap:6px}
+main{padding:12px 16px 90px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.meta{color:var(--mute);font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ol.list{list-style:none;padding:0;margin:10px 0}
+.w{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.w.cur{outline:3px solid var(--acc);background:var(--hl)}
+.w.known{opacity:.55}
+.hw{font-size:22px;font-weight:650;letter-spacing:.2px}
+.hw .n{color:var(--mute);font-size:13px;font-weight:400;margin-right:6px}
+.ph{color:var(--mute);font-family:"Lucida Sans Unicode","Arial Unicode MS",sans-serif;margin-left:8px;font-size:15px}
+.stars{color:#d79b00;font-size:12px;margin-left:6px}
+.zh{grid-column:1/2;color:var(--ink)}
+.forms{grid-column:1/2;font-size:13px;color:var(--mute)}
+.forms b{font-weight:500;color:var(--ink);cursor:pointer;border-bottom:1px dashed var(--mute)}
+.act{grid-row:1/4;grid-column:2;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.act button{min-width:44px;padding:6px 10px}
+.act a{font-size:12px;color:var(--acc)}
+.hide-zh .zh,.hide-ph .ph{filter:blur(6px);cursor:pointer}
+.hide-zh .zh.show,.hide-ph .ph.show{filter:none}
+.pager{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+footer.dock{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 16px}
+footer.dock .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lab{font-size:13px;color:var(--mute)}
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.quiz .big{font-size:34px;font-weight:700}
+.quiz .ans{min-height:60px;margin:12px 0}
+.quiz .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.note{font-size:12px;color:var(--mute);margin-top:24px;line-height:1.7}
+.note a{color:var(--acc)}
+.kbd{font-size:12px;color:var(--mute)}
+@media (max-width:520px){.hw{font-size:19px}.act{grid-row:auto;grid-column:1/-1;flex-direction:row;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>词分 <small>雅思核心词汇 · 按词频分单元 · 开源免费</small></h1>
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button id="tabRead" aria-pressed="true">领读</button>
+      <button id="tabQuiz" aria-pressed="false">自测</button>
+    </div>
+    <select id="unit" aria-label="单元"></select>
+    <input id="q" type="search" placeholder="搜单词或中文（/）" aria-label="搜索">
+  </div>
+  <div class="bar">
+    <button id="tZh" aria-pressed="false">遮中文</button>
+    <button id="tPh" aria-pressed="false">遮音标</button>
+    <button id="tKnown" aria-pressed="false">隐藏已会</button>
+    <select id="accent" aria-label="口音"><option value="uk">英音</option><option value="us">美音</option></select>
+    <button id="theme" aria-label="明暗">◐</button>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+  <section id="read">
+    <div class="prog"><i id="pbar"></i></div>
+    <div class="meta"><span id="umeta"></span><span id="kmeta"></span></div>
+    <ol class="list" id="list"></ol>
+    <div class="pager"><button id="prevU">◀ 上一单元</button><button id="nextU">下一单元 ▶</button></div>
+  </section>
+  <section id="quiz" hidden>
+    <div class="quiz">
+      <div class="meta"><span id="qmeta"></span><span>先回想，再揭晓</span></div>
+      <div class="big" id="qw"></div>
+      <div class="ph" id="qp"></div>
+      <div class="ans" id="qa"></div>
+      <div class="row">
+        <button id="qPlay">🔊 听</button>
+        <button class="pri" id="qShow">揭晓（空格）</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="qNo">没想起（1）</button>
+        <button id="qYes">想起了（2）</button>
+      </div>
+    </div>
+    <p class="kbd">没想起的词会在本轮末尾再出现一次；想起两次的词自动标为「已会」。</p>
+  </section>
+  <p class="note">
+    词表：<a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>（MIT 许可）中标注 IELTS 的词，去掉变形重复后按词频排序；释义与音标来自 ECDICT，音标为其原有记法。
+    发音：优先播放 <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary API</a> 返回的 Wikimedia Commons 真人录音（各文件按其 CC 许可，点击页面链接可查），没有录音时用浏览器朗读。
+    每个词的「剑桥」链接打开 Cambridge Dictionary 原页面，可听官方发音；本项目不存储、不转载剑桥音频。
+    学习进度只存在你自己的浏览器里。
+  </p>
+</div></main>
+
+<footer class="dock"><div class="wrap">
+  <button class="pri" id="play">▶ 领读</button>
+  <button id="stop">■</button>
+  <span class="lab">语速</span><select id="rate"><option>0.7</option><option>0.85</option><option selected>1</option><option>1.2</option></select>
+  <span class="lab">遍数</span><select id="reps"><option>1</option><option selected>2</option><option>3</option></select>
+  <span class="lab">间隔</span><select id="gap"><option value="0">0秒</option><option value="1" selected>1秒</option><option value="2">2秒</option><option value="3">3秒跟读</option></select>
+  <span class="kbd">空格 领读/暂停 · ←→ 上/下一词 · K 标已会</span>
+</div></footer>
+
+<script>
+const PER=40;
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('cifen:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cifen:'+k,JSON.stringify(v))}catch(e){}}};
+let W=[],unit=store.get('unit',0),cur=-1,playing=false,known=new Set(store.get('known',[])),hits=store.get('hits',{});
+let view=[];const audioCache={};let au=new Audio();let token=0;
+const st={zh:store.get('zh',false),ph:store.get('ph',false),hideKnown:store.get('hideKnown',false),accent:store.get('accent','uk')};
+
+fetch('data/words.json').then(r=>r.json()).then(d=>{W=d;initUnits();render();});
+
+function initUnits(){const n=Math.ceil(W.length/PER);const sel=$('#unit');sel.innerHTML='';
+  for(let i=0;i<n;i++){const o=document.createElement('option');o.value=i;o.textContent=`第 ${i+1} 单元（${i*PER+1}–${Math.min((i+1)*PER,W.length)}）`;sel.appendChild(o)}
+  if(unit>=n)unit=0;sel.value=unit;}
+function zhShort(z){return z.split('；').slice(0,2).join('；')}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  if(q){view=W.map((x,i)=>i).filter(i=>W[i].w.toLowerCase().includes(q)||W[i].z.includes(q)).slice(0,100)}
+  else{view=[];for(let i=unit*PER;i<Math.min((unit+1)*PER,W.length);i++)view.push(i)}
+  if(st.hideKnown)view=view.filter(i=>!known.has(W[i].w));
+  const L=$('#list');L.className='list'+(st.zh?' hide-zh':'')+(st.ph?' hide-ph':'');L.innerHTML='';
+  view.forEach((i,k)=>{const x=W[i];const li=document.createElement('li');li.className='w'+(known.has(x.w)?' known':'');li.dataset.k=k;
+    li.innerHTML=`<div><span class="hw"><span class="n">${i+1}</span>${x.w}</span>${x.p?`<span class="ph">/${x.p}/</span>`:''}${x.c?`<span class="stars" title="柯林斯星级">${'★'.repeat(x.c)}</span>`:''}</div>
+    <div class="zh">${zhShort(x.z)}</div>
+    ${x.f.length?`<div class="forms">${x.f.map(f=>`${f[0]} <b data-say="${f[1]}">${f[1]}</b>`).join(' · ')}</div>`:''}
+    <div class="act"><button data-play aria-label="朗读 ${x.w}">🔊</button><button data-known aria-label="标为已会">${known.has(x.w)?'✓':'会'}</button><a href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/${encodeURIComponent(x.w)}" target="_blank" rel="noopener">剑桥</a></div>`;
+    L.appendChild(li)});
+  const n=Math.ceil(W.length/PER);
+  $('#umeta').textContent=q?`搜索结果 ${view.length} 个`:`第 ${unit+1} / ${n} 单元`;
+  $('#kmeta').textContent=`已会 ${known.size} / ${W.length}`;
+  $('#pbar').style.width=(known.size/W.length*100)+'%';
+  cur=-1;
+}
+$('#list').addEventListener('click',e=>{const li=e.target.closest('.w');if(!li)return;const k=+li.dataset.k,x=W[view[k]];
+  if(e.target.matches('[data-play]')){stopAll();setCur(k);say(x.w,1)}
+  else if(e.target.matches('[data-known]')){toggleKnown(x.w);render()}
+  else if(e.target.dataset.say){stopAll();say(e.target.dataset.say,1)}
+  else if(e.target.closest('.zh,.ph')){e.target.closest('.zh,.ph').classList.toggle('show')}});
+function toggleKnown(w){known.has(w)?known.delete(w):known.add(w);store.set('known',[...known])}
+function setCur(k){document.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));cur=k;const el=document.querySelector(`.w[data-k="${k}"]`);if(el){el.classList.add('cur');el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+
+async function getAudio(w){const key=w+'|'+st.accent;if(key in audioCache)return audioCache[key];
+  let url=null;try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));if(r.ok){const d=await r.json();
+    const all=d.flatMap(e=>e.phonetics||[]).map(p=>p.audio).filter(Boolean);
+    url=all.find(a=>a.includes('-'+st.accent+'.'))||all.find(a=>a.includes('-'+(st.accent=='uk'?'gb':'us')+'.'))||(st.accent=='uk'?null:all[0])||all[0]||null;}}catch(e){}
+  audioCache[key]=url;return url}
+function ttsSay(w,rate){return new Promise(res=>{if(!('speechSynthesis' in window))return res();const u=new SpeechSynthesisUtterance(w);u.lang=st.accent=='uk'?'en-GB':'en-US';u.rate=rate;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===u.lang);if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+async function say(w,rate){rate=rate||+$('#rate').value;const url=await getAudio(w);
+  if(url){return new Promise(res=>{let fb=false;const fall=()=>{if(fb)return;fb=true;audioCache[w+'|'+st.accent]=null;ttsSay(w,rate).then(res)};au.pause();au=new Audio(url);au.playbackRate=rate;au.onended=()=>res();au.onerror=fall;au.play().catch(fall)})}
+  return ttsSay(w,rate)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function playFrom(k){const my=++token;playing=true;$('#play').textContent='⏸ 暂停';
+  for(;k<view.length;k++){if(my!==token)return;setCur(k);const x=W[view[k]];const reps=+$('#reps').value,gap=+$('#gap').value*1000;
+    for(let r=0;r<reps;r++){if(my!==token)return;await say(x.w);await sleep(gap||250)}
+    for(const f of x.f.slice(0,2)){if(my!==token)return;await say(f[1]);await sleep(Math.max(250,gap/2))}}
+  if(my===token){playing=false;$('#play').textContent='▶ 领读';if(!$('#q').value&&unit<Math.ceil(W.length/PER)-1){}}}
+function stopAll(){token++;playing=false;au.pause();try{speechSynthesis.cancel()}catch(e){}$('#play').textContent='▶ 领读'}
+$('#play').onclick=()=>{if(playing){stopAll()}else{playFrom(cur<0?0:cur)}};
+$('#stop').onclick=()=>{stopAll();setCur(-1)};
+$('#unit').onchange=e=>{unit=+e.target.value;store.set('unit',unit);stopAll();$('#q').value='';render();window.scrollTo(0,0)};
+$('#prevU').onclick=()=>{if(unit>0){$('#unit').value=unit-1;$('#unit').onchange({target:$('#unit')})}};
+$('#nextU').onclick=()=>{if(unit<Math.ceil(W.length/PER)-1){$('#unit').value=unit+1;$('#unit').onchange({target:$('#unit')})}};
+$('#q').oninput=()=>{stopAll();render()};
+function bindToggle(id,key){const b=$(id);b.setAttribute('aria-pressed',st[key]);b.onclick=()=>{st[key]=!st[key];store.set(key,st[key]);b.setAttribute('aria-pressed',st[key]);render()}}
+bindToggle('#tZh','zh');bindToggle('#tPh','ph');bindToggle('#tKnown','hideKnown');
+$('#accent').value=st.accent;$('#accent').onchange=e=>{st.accent=e.target.value;store.set('accent',st.accent)};
+$('#theme').onclick=()=>{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':(r.dataset.theme==='light'?'':'dark');if(t)r.dataset.theme=t;else delete r.dataset.theme;store.set('theme',t)};
+{const t=store.get('theme','');if(t)document.documentElement.dataset.theme=t}
+
+// 自测
+let deck=[],qi=0;
+function startQuiz(){deck=[];for(let i=unit*PER;i<Math.min((unit+1)*PER,W.length);i++)if(!known.has(W[i].w))deck.push(i);
+  if(!deck.length)for(let i=unit*PER;i<Math.min((unit+1)*PER,W.length);i++)deck.push(i);
+  for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}qi=0;showQ()}
+function showQ(){if(qi>=deck.length){$('#qw').textContent='本轮完成 🎉';$('#qp').textContent='';$('#qa').textContent=`已会 ${known.size} / ${W.length}`;return}
+  const x=W[deck[qi]];$('#qw').textContent=x.w;$('#qp').textContent=x.p?'/'+x.p+'/':'';$('#qa').textContent='';$('#qmeta').textContent=`第 ${unit+1} 单元 · ${qi+1}/${deck.length}`;say(x.w)}
+function reveal(){if(qi<deck.length){const x=W[deck[qi]];$('#qa').innerHTML=zhShort(x.z)+(x.f.length?`<div class="kbd">${x.f.map(f=>f[0]+' '+f[1]).join(' · ')}</div>`:'')}}
+function grade(ok){if(qi>=deck.length)return;const x=W[deck[qi]];if(ok){hits[x.w]=(hits[x.w]||0)+1;if(hits[x.w]>=2&&!known.has(x.w))toggleKnown(x.w)}else{hits[x.w]=0;deck.push(deck[qi])}
+  store.set('hits',hits);qi++;showQ()}
+$('#qShow').onclick=reveal;$('#qYes').onclick=()=>grade(true);$('#qNo').onclick=()=>grade(false);$('#qPlay').onclick=()=>{if(qi<deck.length)say(W[deck[qi]].w)};
+function mode(m){stopAll();$('#read').hidden=m!=='read';$('#quiz').hidden=m!=='quiz';$('#tabRead').setAttribute('aria-pressed',m==='read');$('#tabQuiz').setAttribute('aria-pressed',m==='quiz');document.querySelector('footer.dock').hidden=m!=='read';if(m==='quiz')startQuiz();else render()}
+$('#tabRead').onclick=()=>mode('read');$('#tabQuiz').onclick=()=>mode('quiz');
+
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
+  if(e.key==='/'){e.preventDefault();$('#q').focus();return}
+  if(!$('#quiz').hidden){if(e.key===' '){e.preventDefault();reveal()}else if(e.key==='1')grade(false);else if(e.key==='2')grade(true);return}
+  if(e.key===' '){e.preventDefault();$('#play').click()}
+  else if(e.key==='ArrowRight'){e.preventDefault();const k=Math.min(cur+1,view.length-1);if(playing)playFrom(k);else{setCur(k);say(W[view[k]].w)}}
+  else if(e.key==='ArrowLeft'){e.preventDefault();const k=Math.max(cur-1,0);if(playing)playFrom(k);else{setCur(k);say(W[view[k]].w)}}
+  else if(e.key.toLowerCase()==='k'&&cur>=0){toggleKnown(W[view[cur]].w);const c=cur;render();setCur(c)}});
+</script>
+</body>
+</html>
