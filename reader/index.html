@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>精读台 · 词分</title>
+<meta name="description" content="精读台：语境习词、段落关键词、复述与逻辑导图，可导入自己的读本和录音，按段跟读。开源免费。">
+<style>
+:root{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#c6613f;--acc2:#f6e9e2;--hl:#f3ede0;--kw:#f2dcae;--warn:#b5482a;--btn:#141413;--btnt:#faf9f5}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1e1d;--card:#262624;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3936;--acc:#e08a6b;--acc2:#3a2a23;--hl:#33302a;--kw:#5a4522;--warn:#ff8a6b;--btn:#faf9f5;--btnt:#141413}}
+:root[data-theme=light]{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#c6613f;--acc2:#f6e9e2;--hl:#f3ede0;--kw:#f2dcae;--warn:#b5482a;--btn:#141413;--btnt:#faf9f5}
+:root[data-theme=dark]{--bg:#1f1e1d;--card:#262624;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3936;--acc:#e08a6b;--acc2:#3a2a23;--hl:#33302a;--kw:#5a4522;--warn:#ff8a6b;--btn:#faf9f5;--btnt:#141413}
+.serif,h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;font-weight:500;letter-spacing:-.01em}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0 12px 0 0}
+.navl{font-size:14px;color:var(--mute);text-decoration:none;margin-right:6px}.navl:hover{color:var(--acc)}
+#impPanel textarea{min-height:140px}
+#impPanel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#impPanel input[type=text]{flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.mylist{font-size:13px;margin-top:8px}.mylist div{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+header h1 a{color:inherit;text-decoration:none}
+header h1 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+button,select{padding:6px 12px;min-height:40px;cursor:pointer}
+button.pri{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
+button:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.sp{flex:1}
+.layout{display:grid;grid-template-columns:280px minmax(0,780px);justify-content:center;gap:40px;max-width:1200px;margin:0 auto;padding:24px 20px 140px}
+nav.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 170px);overflow:auto;padding:4px 0}
+nav.side .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:6px 8px}
+nav.side select{width:100%;margin-bottom:8px}
+nav.side a{display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35;cursor:pointer}
+nav.side a.l5{padding-left:20px;color:var(--mute)}
+nav.side a.on{background:var(--acc2);color:var(--acc)}
+nav.side a i{font-style:normal;flex:none;width:14px;color:var(--acc)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 10px}
+.prog b{display:block;height:100%;background:var(--acc);width:0}
+main{min-width:0}
+.sec-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 10px}
+.sec-h h2{margin:0;font-size:34px;line-height:1.2;flex:1;min-width:220px}
+.crumb{font-size:13px;color:var(--mute);margin:8px 0 2px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.steps span{font-size:13px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.tip{font-size:13px;color:var(--mute);margin:-4px 0 12px}
+.para{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.para.playing{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.para.done{border-color:var(--acc)}
+.ptxt{font-size:18px;line-height:1.8;font-family:Georgia,"Songti SC","Noto Serif SC",serif}
+.ptxt.zh{font-size:16px}
+.ptxt .t{cursor:pointer;border-radius:3px}
+.ptxt .t:hover{background:var(--hl)}
+.ptxt .t.kw{background:var(--kw)}
+.ptxt .t.ie{border-bottom:2px dotted var(--acc)}
+.ptxt.speaking{background:var(--hl);border-radius:6px}
+.pbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pbar .n{color:var(--mute);font-size:12px;margin-right:auto}
+.pbar button{min-height:36px;padding:4px 10px;font-size:14px}
+.kws{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.kws .chip{background:var(--kw);border-radius:16px;padding:2px 10px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.kws .chip button{border:0;background:transparent;min-height:auto;padding:0 2px;font-size:14px}
+.kws input{padding:6px 10px;min-height:36px;width:180px}
+.kws .cnt{font-size:12px;color:var(--mute)}
+.kws .cnt.over{color:var(--warn)}
+.fields{display:grid;gap:8px;margin-top:10px}
+.fields label{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.fields input,.fields textarea{width:100%;padding:8px 10px}
+.fields textarea{min-height:60px;resize:vertical}
+details.more summary{cursor:pointer;font-size:13px;color:var(--acc);margin-top:6px}
+.hint{display:none;margin-top:8px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--acc2);font-size:14px;white-space:pre-wrap}
+.hint.show{display:block}
+.par-ref{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px;color:var(--mute);display:none}
+.show-pair .par-ref{display:block}
+.secsum{background:var(--card);border:1px dashed var(--acc);border-radius:14px;padding:14px 16px;margin:16px 0}
+.secsum textarea{width:100%;min-height:80px;padding:8px 10px}
+.pager{display:flex;justify-content:space-between;gap:8px;margin:16px 0}
+#pop{position:fixed;z-index:50;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 14px;display:none}
+#pop .w{font-size:20px;font-weight:650}
+#pop .ph{color:var(--mute);margin-left:6px}
+#pop .z{margin:4px 0 8px}
+#pop .b{display:flex;gap:6px;flex-wrap:wrap}
+#pop .b button,#pop .b a{min-height:34px;font-size:13px;padding:4px 10px}
+#pop .b a{color:var(--acc);border:1px solid var(--line);border-radius:10px;text-decoration:none;display:inline-flex;align-items:center}
+.badge{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.view[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 8px;font-size:17px}
+.tree{font-size:15px}
+.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:4px 0}
+.tree .s{font-weight:650}
+.tree .k{display:inline-block;background:var(--kw);border-radius:12px;padding:0 8px;margin:2px 4px 2px 0;font-size:13px}
+.tree .rel{font-size:12px;color:var(--acc);margin-left:6px}
+.tree .empty{color:var(--mute);font-size:13px}
+.maps img{width:100%;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.wi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer}
+.wi.cur{outline:3px solid var(--acc);background:var(--hl)}
+.wi b{font-size:16px}
+.wi .m{color:var(--mute);font-size:13px}
+.drill{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.quiz{text-align:center;padding:20px}
+.quiz .big{font-size:34px;font-weight:700}
+.quiz .ans{min-height:56px;margin:10px 0}
+.method li{margin:6px 0}
+.note{font-size:12px;color:var(--mute);line-height:1.7}
+.note a{color:var(--acc)}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 20px}
+#player[hidden]{display:none}
+#player .row{max-width:1100px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#player .ttl{font-size:13px;color:var(--mute);min-width:160px;flex:1}
+#player input[type=range]{flex:2;min-width:140px;accent-color:var(--acc)}
+#player .tm{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+#player button,#player select{min-height:38px;padding:4px 10px}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav.side{position:static;max-height:none}}
+@media (max-width:520px){.ptxt{font-size:16px}.kws input{width:100%}header h1 small{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>精读台<small>语境习词 · 要点概括 · 逻辑导图</small></h1>
+  <a class="navl" href="../">词分 ↗</a>
+  <button data-v="read" aria-pressed="true">精读</button>
+  <button data-v="map" aria-pressed="false">导图</button>
+  <button data-v="words" aria-pressed="false">生词</button>
+  <button data-v="method" aria-pressed="false">方法</button>
+  <span class="sp"></span>
+  <select id="rate" aria-label="语速"><option value="0.7">0.7x</option><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option></select>
+  <button id="exp" title="导出全部笔记">导出笔记</button>
+  <button id="imp" title="导入笔记">导入笔记</button>
+  <input type="file" id="impf" accept=".json" hidden>
+  <button id="theme" aria-label="明暗" style="min-width:44px">◐</button>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="目录">
+    <div class="lbl">读本</div><select id="txt" aria-label="读本"></select>
+    <button id="addTxt" style="width:100%;margin:8px 0">＋ 导入读本 / 录音</button>
+    <div class="lbl">进度</div>
+    <div class="prog"><b id="pb"></b></div>
+    <div id="toc"></div>
+  </nav>
+  <main>
+    <section class="view" id="v-read">
+      <div class="crumb" id="crumb"></div>
+      <div class="sec-h"><h2 id="sh"></h2>
+        <button id="pairBtn" aria-pressed="false">对照译文</button>
+        <button id="kwMode" aria-pressed="false" title="开启后点词直接加为关键词">点词加关键词</button>
+      </div>
+      <div class="steps"><span>① 语境习词：先读，卡住再点词</span><span>② 每段关键词 ≤3（最多 5）</span><span>③ 段落标题</span><span>④ 简译 / 随笔</span><span>⑤ 复述 · 总结</span><span>⑥ 导图</span></div>
+      <p class="tip">查词的目的是读懂句子，不用抄写词意，不要死记硬背。点虚线下划线的词是雅思核心词。</p>
+      <div id="paras"></div>
+      <div class="secsum"><label for="ss"><b>本节总结（Summarize）</b>：用 1–3 句话说清这一节在讲什么，语言不限。</label><textarea id="ss"></textarea></div>
+      <div class="pager"><button id="prev">◀ 上一节</button><button class="pri" id="next">下一节 ▶</button></div>
+    </section>
+
+    <section class="view" id="v-import" hidden>
+      <div class="panel" id="impPanel"><h3>导入你自己的读本</h3>
+        <p class="note">所有内容只保存在你的浏览器里，不会上传。请只导入你有权使用的材料。</p>
+        <div class="row"><input type="text" id="ntitle" placeholder="标题，例如：Unit 3 · Urbanization"><select id="nlang"><option value="en">英语</option><option value="es">西班牙语</option><option value="fr">法语</option><option value="zh">中文</option></select></div>
+        <textarea id="ntext" placeholder="粘贴正文。段落之间空一行；单独一行、没有句末标点的短句会被当成小节标题。"></textarea>
+        <div class="row"><button class="pri" id="nadd">添加读本</button><span class="note" id="nmsg"></span></div>
+        <h3>导入文件</h3>
+        <p class="note">支持：读本 JSON（用仓库里的 scripts/reader_build.py 从 txt/docx 生成）、对齐文件 *.audio.json、录音 mp3/m4a、参考导图图片。可一次多选。录音会挂到当前读本上。</p>
+        <div class="row"><input type="file" id="nfiles" multiple accept=".json,audio/*,image/*"><span class="note" id="fmsg"></span></div>
+        <h3>没有对齐文件？手动打点</h3>
+        <p class="note">导入录音后播放，听到某段开头时点该段的「📍 从这里开始」，这段就记住了起点。之后点「🎧 原音」就能从这一段播放。</p>
+        <h3>已导入</h3><div class="mylist" id="mylist"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-map" hidden>
+      <div class="panel"><h3>我的逻辑导图</h3>
+        <p class="note">由你在精读里写的段落标题、关键词和逻辑关系自动生成。先自己画（或看着这棵树复述全文），再对照参考答案。</p>
+        <div class="tree" id="tree"></div>
+      </div>
+      <div class="panel"><h3>参考导图 <button id="showMaps" style="margin-left:8px">我画完了，看答案</button></h3>
+        <p class="note">参考导图需你自己导入（图片），在「＋ 导入读本 / 录音」里选择即可。</p>
+        <div class="maps" id="maps" hidden></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-words" hidden>
+      <div class="panel"><h3>生词与本文雅思词</h3>
+        <div class="drill">
+          <select id="wsrc"><option value="mine">我的生词</option><option value="ielts">本读本雅思词</option></select>
+          <button class="pri" id="wplay">▶ 领读</button><button id="wstop">■</button>
+          <select id="wreps"><option value="1">每词 1 遍</option><option value="2" selected>每词 2 遍</option><option value="3">每词 3 遍</option></select>
+          <select id="wgap"><option value="500">间隔 0.5 秒</option><option value="1500" selected>间隔 1.5 秒</option><option value="3000">间隔 3 秒（跟读）</option></select>
+          <button id="wquiz">自测</button>
+          <span class="note" id="wcount"></span>
+        </div>
+        <div class="wlist" id="wlist"></div>
+      </div>
+      <div class="panel quiz" id="quiz" hidden>
+        <div class="note" id="qmeta"></div>
+        <div class="big" id="qw"></div>
+        <div class="ans" id="qa"></div>
+        <div class="drill" style="justify-content:center">
+          <button id="qplay">🔊</button><button class="pri" id="qshow">揭晓（空格）</button><button id="qno">没想起（1）</button><button id="qyes">想起了（2）</button><button id="qend">结束</button>
+        </div>
+        <p class="note">回想时说出它在原文里的意思和句子，而不是背中文。</p>
+      </div>
+      <p class="note">想刷全部 4,768 个雅思词：<a href="../">词分</a>。</p>
+    </section>
+
+    <section class="view" id="v-method" hidden>
+      <div class="panel method"><h3>精读方法</h3>
+        <p><b>第一轮</b>：语境习词、随笔或翻译、要点概括、逻辑导图。可以查词，但查词的目的是读懂句子；不用抄写词意，不要死记硬背；每段关键词尽量只写三个，最多不超过五个。</p>
+        <p><b>第二轮</b>：笔记、逻辑导图、翻译。总结段落大意；绘制文章逻辑导图（或对文本进行总结复述），画完再对照答案。</p>
+        <p><b>第三轮</b>：语境习词、语法应用、全译、简译、段落标题（Entitle）、复述（Paraphrase）、总结（Summarize）、导图（Mind-Mapping）。</p>
+        <ul>
+          <li>阅读形式：词 → 句 → 段 → 篇</li>
+          <li>阅读目的：叙述、描述、论述</li>
+          <li>阅读逻辑：分类、对比、因果</li>
+        </ul>
+        <h3>在这个练习台上怎么做</h3>
+        <ol>
+          <li>精读：一段一段读，卡住才点词；点 🔊 听整段。</li>
+          <li>每段写 ≤3 个关键词（开「点词加关键词」可直接点原文），再写一个段落标题。</li>
+          <li>简译或随笔，语言不限；想再练就展开复述、语法应用。卡住时点 💡 看作业里的提示。</li>
+          <li>每节写一句总结，标出这段的逻辑（分类/对比/因果）。</li>
+          <li>到「导图」看自动生成的树，复述全文，再看参考答案（可导入自己的参考图）。</li>
+          <li>有录音时，点「🎧 原音」从该段播放，可变速、单段循环；空格键暂停。</li>
+          <li>生词进入「生词」，用领读和自测巩固。</li>
+        </ol>
+        <p class="note">笔记只存在本机浏览器；如果浏览器不允许本地存储，请用「导出」保存。</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="pop" role="dialog"></div>
+<div id="player" hidden><div class="row">
+  <button class="pri" id="apl" aria-label="播放/暂停" style="min-width:44px">▶</button>
+  <button id="aback" aria-label="后退 5 秒">↺5</button><button id="afwd" aria-label="前进 5 秒">5↻</button>
+  <span class="ttl" id="attl"></span>
+  <input type="range" id="aseek" min="0" max="1000" value="0" aria-label="进度">
+  <span class="tm" id="atm">0:00</span>
+  <select id="arate" aria-label="原音语速"><option>0.75</option><option>0.9</option><option selected>1</option><option>1.1</option><option>1.25</option></select>
+  <button id="aloop" aria-pressed="false" title="循环当前段">🔁 本段</button>
+  <button id="afollow" aria-pressed="true" title="播放时自动滚动到当前段">跟读滚动</button>
+</div></div>
+
+<script>
+let T=[],GL={w:{},f:{}};const AUS={};let DEMO=[];
+const BOOT=(async()=>{
+  const get=async(u,d)=>{try{const r=await fetch(u);if(!r.ok)throw 0;return await r.json()}catch(e){return d}};
+  const [demo,dau,gl]=await Promise.all([get('demo/leviathan-13.json',null),get('demo/leviathan-13.audio.json',null),get('../data/gloss.json',{w:{},f:{}})]);
+  GL=gl;if(demo){demo.demo=true;DEMO=[demo]}
+  if(dau){AUS[dau.text]={tracks:dau.tracks.map(t=>({...t,url:'demo/'+t.src})),para:dau.para,demo:true}}
+})();
+function lemma(lw){const W=GL.w;if(W[lw])return lw;if(GL.f[lw])return GL.f[lw];
+  for(const [suf,rep] of [['ies','y'],['ied','y'],['es',''],['s',''],['ed',''],['ed','e'],['ing',''],['ing','e'],['ly',''],['er',''],['est','']]){if(lw.endsWith(suf)){const b=lw.slice(0,-suf.length)+rep;if(b.length>2&&W[b])return b}}
+  const mod=lw.replace(/^(.*?)e$/,'$1').replace(/ll/g,'l');if(W[mod])return mod;return null}
+const D=new Proxy({},{get(_,k){if(typeof k!=='string')return undefined;const b=lemma(k);if(!b)return undefined;const e=GL.w[b];return [b,e[0],e[1],e[2]]}});
+const curAU=()=>T[ti]&&AUS[T[ti].id];
+const AU={get para(){const a=curAU();return a?a.para:{}},get tracks(){const a=curAU();return a?a.tracks:[]}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let mem={};const store={get(k,d){try{const v=localStorage.getItem('reader:'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},set(k,v){mem[k]=v;try{localStorage.setItem('reader:'+k,JSON.stringify(v))}catch(e){}}};
+let N=store.get('notes',{});          // key `${tid}|${si}|${pi}` -> {k:[],t,x,p,g,r}
+let S=store.get('sums',{});           // `${tid}|${si}` -> text
+let MY=store.get('mywords',[]);       // [{w,src}]
+let ti=store.get('ti',0),si=store.get('si',0);
+const save=()=>{store.set('notes',N);store.set('sums',S);store.set('mywords',MY)};
+const RELS=['','叙述','描述','论述','分类','对比','因果'];
+
+// ---------- TTS ----------
+const LANG={en:'en-GB',es:'es-ES',fr:'fr-FR',zh:'zh-CN'};
+function speak(text,lang,rate){return new Promise(res=>{if(!('speechSynthesis' in window))return res();const u=new SpeechSynthesisUtterance(text);u.lang=LANG[lang]||lang;u.rate=rate||+$('#rate').value;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase()===u.lang.toLowerCase())||speechSynthesis.getVoices().find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}$$('.speaking').forEach(e=>e.classList.remove('speaking'))}
+
+// ---------- nav ----------
+const sel=$('#txt');function fillSel(){sel.innerHTML='';T.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(t.demo?'示例 · ':'')+t.title;sel.appendChild(o)})}
+sel.value=ti;sel.onchange=()=>{ti=+sel.value;si=0;store.set('ti',ti);store.set('si',si);renderAll()};
+function secDone(t,s){const P=T[t].secs[s].p;if(!P.length)return false;return P.every((_,p)=>{const n=N[`${T[t].id}|${s}|${p}`];return n&&(n.k||[]).length&&n.t})}
+function renderToc(){const t=T[ti];$('#toc').innerHTML=t.secs.map((s,i)=>`<a class="l${s.lv}${i===si?' on':''}" data-i="${i}"><i>${secDone(ti,i)?'✓':''}</i>${esc(s.h)}</a>`).join('');
+  let tot=0,dn=0;t.secs.forEach((s,i)=>s.p.forEach((_,p)=>{tot++;const n=N[`${T[ti].id}|${i}|${p}`];if(n&&(n.k||[]).length&&n.t)dn++}));$('#pb').style.width=(tot?dn/tot*100:0)+'%';}
+$('#toc').onclick=e=>{const a=e.target.closest('a');if(!a)return;si=+a.dataset.i;store.set('si',si);renderRead();renderToc();window.scrollTo(0,0)};
+
+// ---------- reading ----------
+function tokenize(text,lang){if(lang==='zh')return esc(text);
+  return text.split(/([A-Za-zÀ-ÿñÑ]+(?:[-'’][A-Za-zÀ-ÿ]+)*)/).map((tok,i)=>{if(i%2===0)return esc(tok);const lw=tok.toLowerCase();const ie=lang==='en'&&D[lw]&&D[lw][3];return `<span class="t${ie?' ie':''}" data-w="${esc(tok)}">${esc(tok)}</span>`}).join('')}
+function pairText(t,s){const sec=T[t].secs[s];const O=T.find(x=>x.id===T[t].pairWith);if(!O||!sec.pair||!sec.pair.length)return null;return {lang:O.lang,secs:sec.pair.map(j=>O.secs[j]).filter(Boolean)}}
+function renderRead(){stopSpeak();const t=T[ti],sec=t.secs[si];$('#sh').textContent=sec.h;$('#crumb').textContent=`${t.title} · 第 ${si+1} / ${t.secs.length} 节`;$('#player').hidden=!curAU();if(curAU()&&curTrack>=0&&aud.dataset.tid!==T[ti].id){aud.pause();curTrack=-1;$('#attl').textContent='原音'}if($('#player').hidden&&!aud.paused)aud.pause();
+  const P=pairText(ti,si);const ratio=P?P.secs.reduce((a,s)=>a+s.p.length,0)/Math.max(1,sec.p.length):0;
+  const pairParas=P?P.secs.flatMap(s=>s.p):[];
+  $('#paras').className=$('#pairBtn').getAttribute('aria-pressed')==='true'?'show-pair':'';
+  $('#paras').innerHTML=sec.p.map((p,pi)=>{const key=`${T[ti].id}|${si}|${pi}`;const n=N[key]||{};const h=sec.hint&&sec.hint[pi];
+    let ref='';if(P){const a=Math.floor(pi*ratio),b=Math.max(a+1,Math.floor((pi+1)*ratio));ref=pairParas.slice(a,b).map(esc).join('<br><br>')}
+    return `<article class="para${n.t&&(n.k||[]).length?' done':''}" data-pi="${pi}">
+      <div class="ptxt ${t.lang}" lang="${t.lang}">${tokenize(p,t.lang)}</div>
+      ${ref?`<div class="par-ref" lang="${P.lang}">${ref}<div class="note">（按比例对位，仅供参考）</div></div>`:''}
+      <div class="pbar"><span class="n">第 ${pi+1} / ${sec.p.length} 段</span>
+        ${hasAu(pi)?'<button data-a="orig">🎧 原音</button>':''}${curAU()&&!curAU().demo?'<button data-a="pin" title="把录音当前位置记为本段起点">📍 从这里开始</button>':''}<button data-a="say">🔊 ${hasAu(pi)?'机读':'读这段'}</button>${h&&(h.k||h.x)?'<button data-a="hint">💡 提示</button>':''}
+        <select data-a="rel" aria-label="逻辑关系">${RELS.map(r=>`<option${n.r===r?' selected':''} value="${r}">${r||'逻辑关系'}</option>`).join('')}</select></div>
+      <div class="kws"><span class="cnt"></span><input data-a="kwin" placeholder="关键词，回车添加"></div>
+      ${h?`<div class="hint">${h.k?'作业关键词提示：\n'+esc(h.k):''}${h.x?'\n\n范例简译：\n'+esc(h.x):''}</div>`:''}
+      <div class="fields">
+        <div><label>段落标题 Entitle</label><input data-f="t" value="${esc(n.t||'')}" placeholder="用几个词给这段起标题"></div>
+        <div><label>简译 / 随笔（语言不限）</label><textarea data-f="x" placeholder="读懂了什么就写什么">${esc(n.x||'')}</textarea></div>
+      </div>
+      <details class="more"><summary>更多练习：复述 · 语法应用</summary><div class="fields">
+        <div><label>复述 Paraphrase（用自己的话，尽量用原文语言）</label><textarea data-f="p">${esc(n.p||'')}</textarea></div>
+        <div><label>语法应用：挑一个句型仿写一句</label><textarea data-f="g">${esc(n.g||'')}</textarea></div>
+      </div></details>
+    </article>`}).join('');
+  sec.p.forEach((_,pi)=>drawKw(pi));
+  $('#ss').value=S[`${T[ti].id}|${si}`]||'';
+  $('#prev').disabled=si===0;$('#next').textContent=si<t.secs.length-1?'下一节 ▶':'到导图 ▶';}
+function note(pi){const k=`${T[ti].id}|${si}|${pi}`;return N[k]||(N[k]={k:[]})}
+function drawKw(pi){const art=$(`.para[data-pi="${pi}"]`);if(!art)return;const n=N[`${T[ti].id}|${si}|${pi}`]||{k:[]};const box=art.querySelector('.kws');
+  box.querySelectorAll('.chip').forEach(c=>c.remove());const inp=box.querySelector('input');
+  (n.k||[]).forEach((w,i)=>{const c=document.createElement('span');c.className='chip';c.innerHTML=`${esc(w)}<button aria-label="删除" data-del="${i}">×</button>`;box.insertBefore(c,inp)});
+  const cnt=box.querySelector('.cnt');const L=(n.k||[]).length;cnt.textContent=`关键词 ${L}/3`+(L>3?'（最多 5）':'');cnt.className='cnt'+(L>3?' over':'');
+  inp.disabled=L>=5;inp.placeholder=L>=5?'已到 5 个上限':'关键词，回车添加';
+  const set=new Set((n.k||[]).map(x=>x.toLowerCase()));art.querySelectorAll('.ptxt .t').forEach(s=>s.classList.toggle('kw',set.has(s.dataset.w.toLowerCase())));
+  art.classList.toggle('done',!!(n.t&&L));}
+function addKw(pi,w){w=w.trim();if(!w)return;const n=note(pi);n.k=n.k||[];if(n.k.length>=5||n.k.some(x=>x.toLowerCase()===w.toLowerCase()))return;n.k.push(w);save();drawKw(pi);renderToc()}
+$('#paras').addEventListener('click',async e=>{const art=e.target.closest('.para');if(!art)return;const pi=+art.dataset.pi;
+  const tk=e.target.closest('.t');
+  if(tk){if($('#kwMode').getAttribute('aria-pressed')==='true'){addKw(pi,tk.dataset.w)}else showPop(tk,pi);return}
+  if(e.target.dataset.del!=null){const n=note(pi);n.k.splice(+e.target.dataset.del,1);save();drawKw(pi);renderToc();return}
+  const a=e.target.dataset.a;
+  if(a==='say'){const el=art.querySelector('.ptxt');if(el.classList.contains('speaking')){stopSpeak();return}stopSpeak();el.classList.add('speaking');const sents=el.textContent.match(/[^.!?。！？]+[.!?。！？]*\s*/g)||[el.textContent];for(const s of sents){if(!el.classList.contains('speaking'))break;await speak(s,T[ti].lang)}el.classList.remove('speaking')}
+  if(a==='hint'){art.querySelector('.hint').classList.toggle('show')}
+  if(a==='orig'){playPara(si,pi)}
+  if(a==='pin'){pinPara(si,pi)}});
+$('#paras').addEventListener('change',e=>{const art=e.target.closest('.para');if(!art)return;const pi=+art.dataset.pi;
+  if(e.target.dataset.a==='rel'){note(pi).r=e.target.value;save()}});
+$('#paras').addEventListener('input',e=>{const art=e.target.closest('.para');if(!art)return;const pi=+art.dataset.pi;const f=e.target.dataset.f;
+  if(f){note(pi)[f]=e.target.value;save();if(f==='t'){drawKw(pi);renderToc()}}});
+$('#paras').addEventListener('keydown',e=>{if(e.target.dataset.a==='kwin'&&e.key==='Enter'){e.preventDefault();const pi=+e.target.closest('.para').dataset.pi;addKw(pi,e.target.value);e.target.value=''}});
+$('#ss').oninput=e=>{S[`${T[ti].id}|${si}`]=e.target.value;save()};
+$('#prev').onclick=()=>{if(si>0){si--;store.set('si',si);renderRead();renderToc();window.scrollTo(0,0)}};
+$('#next').onclick=()=>{if(si<T[ti].secs.length-1){si++;store.set('si',si);renderRead();renderToc();window.scrollTo(0,0)}else view('map')};
+function tog(b,cb){b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');cb&&cb()}}
+tog($('#pairBtn'),()=>{$('#paras').classList.toggle('show-pair',$('#pairBtn').getAttribute('aria-pressed')==='true')});tog($('#kwMode'));
+
+
+// ---------- original audio ----------
+const aud=new Audio();aud.preload='metadata';let curTrack=-1,loopR=null,lastKey='';
+const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+function hasAu(pi){return !!(curAU()&&AU.para[`${si}|${pi}`])}
+function loadTrack(t){const tr=AU.tracks[t];if(!tr||!tr.url){alert('这段录音需要重新导入（浏览器没保存住）。');return false}if(curTrack!==t||aud.dataset.tid!==T[ti].id){curTrack=t;aud.dataset.tid=T[ti].id;aud.src=tr.url;$('#attl').textContent='原音 · '+tr.title}return true}
+function playPara(s,p){const r=AU.para[`${s}|${p}`];if(!r)return;stopSpeak();if(loadTrack(r[0])===false)return;const go=()=>{aud.currentTime=r[1];aud.playbackRate=+$('#arate').value;aud.play().catch(()=>{})};
+  if(aud.readyState>=1)go();else aud.addEventListener('loadedmetadata',go,{once:true});loopR=$('#aloop').getAttribute('aria-pressed')==='true'?[r[1],r[2]]:null}
+function paraAt(t,time){let best=null;for(const k in AU.para){const r=AU.para[k];if(r[0]===t&&r[1]<=time+0.05&&(!best||r[1]>AU.para[best][1]))best=k}return best}
+aud.addEventListener('timeupdate',()=>{const d=aud.duration||0;$('#aseek').value=d?aud.currentTime/d*1000:0;$('#atm').textContent=fmt(aud.currentTime)+' / '+fmt(d);
+  if(loopR&&aud.currentTime>=loopR[1]-0.05){aud.currentTime=loopR[0]}
+  const k=paraAt(curTrack,aud.currentTime);if(!k||k===lastKey)return;lastKey=k;const [s,p]=k.split('|').map(Number);
+  if(!curAU()||aud.dataset.tid!==T[ti].id)return;
+  if(s!==si&&$('#afollow').getAttribute('aria-pressed')==='true'){si=s;store.set('si',si);renderRead();renderToc()}
+  $$('.para.playing').forEach(e=>e.classList.remove('playing'));const el=$(`.para[data-pi="${p}"]`);if(s===si&&el){el.classList.add('playing');if($('#afollow').getAttribute('aria-pressed')==='true')el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+aud.addEventListener('play',()=>$('#apl').textContent='⏸');aud.addEventListener('pause',()=>$('#apl').textContent='▶');
+$('#apl').onclick=()=>{if(curTrack<0){const ks=Object.keys(AU.para);const first=ks.find(k=>k.startsWith(si+'|'))||ks[0];if(first){const [s,p]=first.split('|').map(Number);playPara(s,p)}else if(loadTrack(0)!==false){aud.play().catch(()=>{})}return}aud.paused?aud.play().catch(()=>{}):aud.pause()};
+$('#aback').onclick=()=>{aud.currentTime=Math.max(0,aud.currentTime-5)};$('#afwd').onclick=()=>{aud.currentTime=aud.currentTime+5};
+$('#aseek').oninput=e=>{if(aud.duration)aud.currentTime=e.target.value/1000*aud.duration;loopR=null};
+$('#arate').onchange=e=>{aud.playbackRate=+e.target.value};
+$('#aloop').onclick=()=>{const on=$('#aloop').getAttribute('aria-pressed')!=='true';$('#aloop').setAttribute('aria-pressed',on);if(on&&lastKey){const r=AU.para[lastKey];loopR=[r[1],r[2]]}else loopR=null};
+tog($('#afollow'));
+
+// ---------- popover ----------
+const pop=$('#pop');let popW=null;
+function showPop(el,pi){const w=el.dataset.w,lw=w.toLowerCase(),lang=T[ti].lang;popW={w,lang,pi};
+  let html='';if(lang==='en'){const d=D[lw];html=`<div><span class="w">${esc(d?d[0]:w)}</span>${d&&d[1]?`<span class="ph">/${esc(d[1])}/</span>`:''}${d&&d[3]?'<span class="badge">雅思核心</span>':''}</div><div class="z">${d?esc(d[2]):'词典里没有这个词，先结合上下文猜。'}</div>`}
+  else html=`<div><span class="w">${esc(w)}</span></div><div class="z">先按上下文猜，再点下方词典核对。</div>`;
+  const base=lang==='en'&&D[lw]?D[lw][0]:lw;
+  html+=`<div class="b"><button data-p="say">🔊</button><button data-p="add">+ 生词</button><button data-p="kw">设为关键词</button>${lang==='en'?`<a target="_blank" rel="noopener" href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/${encodeURIComponent(base)}">剑桥</a>`:(lang==='es'?`<a target="_blank" rel="noopener" href="https://dle.rae.es/${encodeURIComponent(lw)}">RAE</a>`:lang==='fr'?`<a target="_blank" rel="noopener" href="https://www.larousse.fr/dictionnaires/francais/${encodeURIComponent(lw)}">Larousse</a>`:'')+`<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/${encodeURIComponent(lw)}">Wiktionary</a>`}</div>`;
+  pop.innerHTML=html;pop.style.display='block';const r=el.getBoundingClientRect();const pw=Math.min(320,innerWidth-16);
+  pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pw-8))+'px';const top=r.bottom+8;pop.style.top=(top+pop.offsetHeight>innerHeight?r.top-pop.offsetHeight-8:top)+'px';
+  speak(base,lang)}
+pop.onclick=e=>{const a=e.target.dataset.p;if(!a||!popW)return;const lw=popW.w.toLowerCase();const base=popW.lang==='en'&&D[lw]?D[lw][0]:lw;
+  if(a==='say')speak(base,popW.lang);
+  if(a==='add'){if(!MY.some(x=>x.w===base)){MY.push({w:base,lang:popW.lang,src:T[ti].title+' · '+T[ti].secs[si].h});save()}e.target.textContent='✓ 已加入'}
+  if(a==='kw'){addKw(popW.pi,popW.w);pop.style.display='none'}};
+document.addEventListener('click',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.t'))pop.style.display='none'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pop.style.display='none';stopSpeak()}
+  if(e.target.matches('input,textarea,select')||$('#v-read').hidden||!curAU())return;if(e.key===' '){e.preventDefault();$('#apl').click()}else if(e.key==='ArrowLeft'&&e.altKey){$('#aback').click()}else if(e.key==='ArrowRight'&&e.altKey){$('#afwd').click()}});
+
+// ---------- map ----------
+function renderMap(){const t=T[ti];let h=`<div class="s">${esc(t.title)}</div><ul>`;
+  t.secs.forEach((s,i)=>{const items=s.p.map((_,p)=>N[`${T[ti].id}|${i}|${p}`]).map((n,p)=>n&&(n.t||(n.k||[]).length)?`<li>${n.t?esc(n.t):'<span class="empty">（未写标题）</span>'}${n.r?`<span class="rel">${esc(n.r)}</span>`:''}<br>${(n.k||[]).map(k=>`<span class="k">${esc(k)}</span>`).join('')}</li>`:'').join('');
+    const sum=S[`${T[ti].id}|${i}`];h+=`<li><span class="s">${esc(s.h)}</span>${sum?`<div class="note">${esc(sum)}</div>`:''}${items?`<ul>${items}</ul>`:'<div class="empty">还没写这一节</div>'}</li>`});
+  $('#tree').innerHTML=h+'</ul>';
+  const maps=(MAPS[t.id]||[]);
+  $('#maps').innerHTML=maps.length?maps.map((m,i)=>`<figure style="margin:0"><figcaption class="note">${esc(m.name)}</figcaption><img src="${m.url}" alt="参考导图 ${i+1}" loading="lazy"></figure>`).join(''):'<p class="note">这个读本还没有参考导图。可以在「＋ 导入读本 / 录音」里导入图片。</p>';}
+$('#showMaps').onclick=()=>{$('#maps').hidden=!$('#maps').hidden;$('#showMaps').textContent=$('#maps').hidden?'我画完了，看答案':'收起答案'};
+
+// ---------- words ----------
+let wl=[],wcur=-1,wtoken=0;
+function wordsList(){if($('#wsrc').value==='mine')return MY.map(x=>({w:x.w,lang:x.lang||'en',src:x.src}));
+  const t=T[ti];const L=t.lang==='en'?t:(T.find(x=>x.id===t.pairWith&&x.lang==='en')||t);const seen=new Set();const out=[];
+  L.secs.forEach(s=>s.p.forEach(p=>(p.match(/[A-Za-z]+/g)||[]).forEach(w=>{const d=D[w.toLowerCase()];if(d&&d[3]&&!seen.has(d[0])){seen.add(d[0]);out.push({w:d[0],lang:'en',src:L.title})}})));return out}
+function renderWords(){wl=wordsList();$('#wcount').textContent=`${wl.length} 个词`;
+  $('#wlist').innerHTML=wl.length?wl.map((x,i)=>{const d=x.lang==='en'?D[x.w]:null;return `<div class="wi" data-i="${i}"><b>${esc(x.w)}</b>${d&&d[1]?` <span class="m">/${esc(d[1])}/</span>`:''}<div class="m">${d?esc(d[2]):''}</div>${$('#wsrc').value==='mine'?`<button data-rm="${i}" style="min-height:28px;font-size:12px;margin-top:4px">移除</button>`:''}</div>`}).join(''):'<p class="note">精读时点词 →「+ 生词」，会出现在这里。</p>'}
+$('#wsrc').onchange=renderWords;
+$('#wlist').onclick=e=>{if(e.target.dataset.rm!=null){MY.splice(+e.target.dataset.rm,1);save();renderWords();return}const it=e.target.closest('.wi');if(it){const x=wl[+it.dataset.i];speak(x.w,x.lang)}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('#wplay').onclick=async()=>{const my=++wtoken;for(let i=Math.max(0,wcur);i<wl.length;i++){if(my!==wtoken)return;wcur=i;$$('.wi').forEach(e=>e.classList.toggle('cur',+e.dataset.i===i));const el=$(`.wi[data-i="${i}"]`);el&&el.scrollIntoView({block:'nearest'});
+  for(let r=0;r<+$('#wreps').value;r++){if(my!==wtoken)return;await speak(wl[i].w,wl[i].lang);await sleep(+$('#wgap').value)}}wcur=-1};
+$('#wstop').onclick=()=>{wtoken++;wcur=-1;stopSpeak();$$('.wi.cur').forEach(e=>e.classList.remove('cur'))};
+let deck=[],qi=0,inQuiz=false;
+$('#wquiz').onclick=()=>{deck=wl.map((_,i)=>i).sort(()=>Math.random()-.5);if(!deck.length)return;qi=0;inQuiz=true;$('#quiz').hidden=false;showQ();$('#quiz').scrollIntoView({block:'center'})};
+function showQ(){if(qi>=deck.length){$('#qw').textContent='本轮完成 🎉';$('#qa').textContent='';$('#qmeta').textContent='';return}const x=wl[deck[qi]];$('#qw').textContent=x.w;$('#qa').textContent='';$('#qmeta').textContent=`${qi+1}/${deck.length}`;speak(x.w,x.lang)}
+function reveal(){if(qi<deck.length){const x=wl[deck[qi]];const d=D[x.w];$('#qa').innerHTML=(d?esc(d[2]):'')+`<div class="note">出处：${esc(x.src||'')}</div>`}}
+function grade(ok){if(qi>=deck.length)return;if(!ok)deck.push(deck[qi]);qi++;showQ()}
+$('#qshow').onclick=reveal;$('#qyes').onclick=()=>grade(true);$('#qno').onclick=()=>grade(false);$('#qplay').onclick=()=>{if(qi<deck.length)speak(wl[deck[qi]].w,wl[deck[qi]].lang)};$('#qend').onclick=()=>{inQuiz=false;$('#quiz').hidden=true};
+document.addEventListener('keydown',e=>{if(!inQuiz||$('#v-words').hidden||e.target.matches('input,textarea,select'))return;if(e.key===' '){e.preventDefault();reveal()}else if(e.key==='1')grade(false);else if(e.key==='2')grade(true)});
+
+// ---------- views / io ----------
+function view(v){stopSpeak();$$('header [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));['read','map','words','method','import'].forEach(x=>$('#v-'+x).hidden=x!==v);if(v==='import')renderMine();
+  if(v==='map')renderMap();if(v==='words')renderWords();if(v==='read')renderRead();window.scrollTo(0,0)}
+$$('header [data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('#exp').onclick=()=>{const blob=new Blob([JSON.stringify({notes:N,sums:S,mywords:MY,exported:new Date().toISOString()},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='精读笔记.json';document.body.appendChild(a);a.click();a.remove()};
+$('#imp').onclick=()=>$('#impf').click();
+$('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{try{const o=JSON.parse(s);N=o.notes||{};S=o.sums||{};MY=o.mywords||[];save();renderAll()}catch(err){alert('文件格式不对')}})};
+$('#theme').onclick=()=>{const r=document.documentElement;const t=r.dataset.theme==='dark'?'light':(r.dataset.theme==='light'?'':'dark');if(t)r.dataset.theme=t;else delete r.dataset.theme;store.set('theme',t)};
+{const t=store.get('theme','');if(t)document.documentElement.dataset.theme=t}
+function renderAll(){if(!T.length){$('#paras').innerHTML='<p class="note">示例读本没加载出来，请用「＋ 导入读本」添加你自己的材料。</p>';return}if(ti>=T.length)ti=0;if(si>=T[ti].secs.length)si=0;sel.value=ti;renderToc();const v=($$('header [data-v]').find(b=>b.getAttribute('aria-pressed')==='true')||{}).dataset;view(v?v.v:'read')}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+
+// ---------- my texts, audio, maps (IndexedDB for files) ----------
+const MAPS={};
+const idb=new Promise(res=>{try{const q=indexedDB.open('reader',1);q.onupgradeneeded=()=>q.result.createObjectStore('files');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
+async function idbPut(k,v){const db=await idb;if(!db)return;return new Promise(r=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').put(v,k);tx.oncomplete=tx.onerror=()=>r()})}
+async function idbGet(k){const db=await idb;if(!db)return null;return new Promise(r=>{const q=db.transaction('files').objectStore('files').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function idbDel(k){const db=await idb;if(!db)return;return new Promise(r=>{const tx=db.transaction('files','readwrite');tx.objectStore('files').delete(k);tx.oncomplete=tx.onerror=()=>r()})}
+let MINE=store.get('mytexts',[]);let MYAU=store.get('myaudio',{});let MYMAP=store.get('mymaps',{});
+function saveMine(){store.set('mytexts',MINE);store.set('myaudio',Object.fromEntries(Object.entries(MYAU).map(([k,v])=>[k,{tracks:v.tracks.map(t=>({src:t.src,title:t.title})),para:v.para}])));store.set('mymaps',MYMAP)}
+async function hydrate(){for(const [tid,a] of Object.entries(MYAU)){for(const t of a.tracks){if(!t.url){const b=await idbGet('audio:'+tid+':'+t.src);if(b)t.url=URL.createObjectURL(b)}}AUS[tid]=a}
+  for(const [tid,names] of Object.entries(MYMAP)){MAPS[tid]=[];for(const n of names){const b=await idbGet('map:'+tid+':'+n);if(b)MAPS[tid].push({name:n,url:URL.createObjectURL(b)})}}}
+function rebuild(keepId){T=[...DEMO,...MINE];fillSel();const i=keepId?T.findIndex(t=>t.id===keepId):-1;if(i>=0)ti=i;if(ti>=T.length)ti=0;store.set('ti',ti);renderMine()}
+function renderMine(){$('#mylist').innerHTML=MINE.length?MINE.map(t=>`<div><span>${esc(t.title)} <span class="note">${(AUS[t.id]?'· 有录音 ':'')+(MAPS[t.id]&&MAPS[t.id].length?'· 有导图':'')}</span></span><button data-del="${esc(t.id)}" style="min-height:28px;font-size:12px">删除</button></div>`).join(''):'<p class="note">还没有导入。</p>'}
+function parsePlain(raw,title,lang){const bl=raw.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.replace(/\s*\n\s*/g,lang==='zh'?'':' ').trim()).filter(Boolean);
+  const isH=b=>b.length<=80&&!/[.;:?!。；：？！」”"')\]]$/.test(b);const secs=[];
+  for(const b of bl){if(isH(b)){secs.push({h:b,lv:secs.length?1:0,p:[]})}else{if(!secs.length)secs.push({h:title,lv:0,p:[]});secs[secs.length-1].p.push(b)}}
+  return secs.filter(s=>s.p.length).map(s=>({...s,hint:s.p.map(()=>null),pair:null}))}
+const uid=()=>'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('#addTxt').onclick=()=>view('import');
+$('#nadd').onclick=()=>{const raw=$('#ntext').value.trim();if(!raw){$('#nmsg').textContent='先粘贴正文';return}const title=$('#ntitle').value.trim()||raw.split('\n')[0].slice(0,40);const lang=$('#nlang').value;
+  const secs=parsePlain(raw,title,lang);if(!secs.length){$('#nmsg').textContent='没识别出段落';return}const t={id:uid(),title,lang,secs};MINE.push(t);saveMine();rebuild(t.id);si=0;store.set('si',0);$('#ntext').value='';$('#ntitle').value='';$('#nmsg').textContent=`已添加：${secs.length} 节，${secs.reduce((a,s)=>a+s.p.length,0)} 段`};
+$('#nfiles').onchange=async e=>{const files=[...e.target.files];let msg=[];const jsons=files.filter(f=>/\.json$/i.test(f.name));const audios=files.filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg)$/i.test(f.name));const imgs=files.filter(f=>f.type.startsWith('image/'));
+  let target=T[ti]?T[ti].id:null;let pendingMap=null;
+  for(const f of jsons){try{const o=JSON.parse(await f.text());
+      if(o.secs&&Array.isArray(o.secs)){const t={...o,id:(o.id&&!T.some(x=>x.id===o.id))?o.id:uid()};delete t.demo;t.secs.forEach(s=>{s.hint=s.hint||s.p.map(()=>null);s.pair=s.pair||null});MINE.push(t);target=t.id;msg.push('读本「'+t.title+'」')}
+      else if(o.para&&o.tracks){pendingMap=o}else msg.push(f.name+' 格式不认识')}catch(err){msg.push(f.name+' 不是有效 JSON')}}
+  if(target&&AUS[target]&&AUS[target].demo&&!jsons.length){msg.push('示例读本不能挂录音，请先导入你自己的读本');target=null}
+  if(target&&(audios.length||pendingMap)){const a=MYAU[target]||{tracks:[],para:{}};
+    if(pendingMap){const order=pendingMap.tracks.map(t=>t.src);a.tracks=order.map(src=>a.tracks.find(t=>t.src===src)||{src,title:(pendingMap.tracks.find(t=>t.src===src)||{}).title||src});a.para=pendingMap.para;msg.push('对齐文件（'+Object.keys(a.para).length+' 段）')}
+    for(const f of audios){let tr=a.tracks.find(t=>t.src===f.name);if(!tr){tr={src:f.name,title:f.name.replace(/\.[^.]+$/,'')};a.tracks.push(tr)}tr.url=URL.createObjectURL(f);await idbPut('audio:'+target+':'+f.name,f);msg.push('录音 '+f.name)}
+    MYAU[target]=a;AUS[target]=a}
+  if(target&&imgs.length){MYMAP[target]=MYMAP[target]||[];MAPS[target]=MAPS[target]||[];for(const f of imgs){if(!MYMAP[target].includes(f.name)){MYMAP[target].push(f.name);MAPS[target].push({name:f.name,url:URL.createObjectURL(f)})}await idbPut('map:'+target+':'+f.name,f)}msg.push(imgs.length+' 张导图')}
+  saveMine();rebuild(target);$('#fmsg').textContent=msg.length?'已导入：'+msg.join('，'):'没有可导入的文件';e.target.value=''};
+$('#mylist').onclick=async e=>{const id=e.target.dataset.del;if(!id||!confirm('删除这个读本和它的录音、导图？笔记会保留在导出文件里。'))return;
+  const a=MYAU[id];if(a)for(const t of a.tracks)await idbDel('audio:'+id+':'+t.src);for(const n of (MYMAP[id]||[]))await idbDel('map:'+id+':'+n);
+  MINE=MINE.filter(t=>t.id!==id);delete MYAU[id];delete AUS[id];delete MYMAP[id];delete MAPS[id];saveMine();ti=0;rebuild()};
+function pinPara(s,p){const a=curAU();if(!a||curTrack<0||aud.dataset.tid!==T[ti].id){alert('先播放这个读本的录音，听到这段开头时再点。');return}
+  a.para[`${s}|${p}`]=[curTrack,Math.max(0,+(aud.currentTime-0.3).toFixed(2)),1e9];
+  const byT={};for(const [k,v] of Object.entries(a.para))(byT[v[0]]=byT[v[0]]||[]).push([k,v]);for(const L of Object.values(byT)){L.sort((x,y)=>x[1][1]-y[1][1]);L.forEach(([k,v],i)=>{v[2]=i+1<L.length?L[i+1][1][1]:1e9})}
+  saveMine();renderRead()}
+
+BOOT.then(hydrate).then(()=>{rebuild(store.get('tid',null));renderAll()});
+sel.addEventListener('change',()=>store.set('tid',T[ti]&&T[ti].id));
+</script>
+</body>
+</html>

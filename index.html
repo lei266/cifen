@@ -6,12 +6,12 @@
 <title>词分 · 雅思核心词汇</title>
 <meta name="description" content="词分：免费开源的雅思核心词汇领读与自测，按词频分单元，英音/美音开放发音。">
 <style>
-:root{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#0b6e4f;--acc2:#e8f3ee;--warn:#b5482a;--hl:#fff4c2}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--ink:#eee;--mute:#a0a0a5;--line:#333;--acc:#4cc59a;--acc2:#1d2e27;--warn:#ff8a6b;--hl:#3a3415}}
-:root[data-theme=light]{--bg:#f7f5f0;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e0d8;--acc:#0b6e4f;--acc2:#e8f3ee;--warn:#b5482a;--hl:#fff4c2}
-:root[data-theme=dark]{--bg:#141414;--card:#1e1e1e;--ink:#eee;--mute:#a0a0a5;--line:#333;--acc:#4cc59a;--acc2:#1d2e27;--warn:#ff8a6b;--hl:#3a3415}
+:root{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#c6613f;--acc2:#f6e9e2;--warn:#b5482a;--hl:#f3ede0}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1e1d;--card:#262624;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3936;--acc:#e08a6b;--acc2:#3a2a23;--warn:#ff8a6b;--hl:#33302a}}
+:root[data-theme=light]{--bg:#faf9f5;--card:#ffffff;--ink:#141413;--mute:#6b6a63;--line:#e8e6dc;--acc:#c6613f;--acc2:#f6e9e2;--warn:#b5482a;--hl:#f3ede0}
+:root[data-theme=dark]{--bg:#1f1e1d;--card:#262624;--ink:#faf9f5;--mute:#b0aea5;--line:#3a3936;--acc:#e08a6b;--acc2:#3a2a23;--warn:#ff8a6b;--hl:#33302a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
 .wrap{max-width:860px;margin:0 auto}
 h1{font-size:20px;margin:0}
@@ -19,7 +19,9 @@ h1 small{font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:40px}
 button{cursor:pointer}
-button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-weight:500}
+.navl{font-size:14px;margin-left:10px;color:var(--acc);text-decoration:none;font-family:-apple-system,system-ui,sans-serif}
 button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
 input[type=search]{flex:1;min-width:140px}
 .tabs{display:flex;gap:6px}
@@ -60,7 +62,7 @@ footer.dock .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </head>
 <body>
 <header><div class="wrap">
-  <h1>词分 <small>雅思核心词汇 · 按词频分单元 · 开源免费</small></h1>
+  <h1>词分 <small>雅思核心词汇 · 按词频分单元 · 开源免费</small><a class="navl" href="reader/">精读台 →</a></h1>
   <div class="bar">
     <div class="tabs" role="tablist">
       <button id="tabRead" aria-pressed="true">领读</button>
