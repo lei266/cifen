@@ -440,16 +440,17 @@ function parsePlain(raw,title,lang){const bl=raw.replace(/\r/g,'').split(/\n\s*\
   const isH=b=>b.length<=80&&!/[.;:?!。；：？！」”"')\]]$/.test(b);const secs=[];
   for(const b of bl){if(isH(b)){secs.push({h:b,lv:secs.length?1:0,p:[]})}else{if(!secs.length)secs.push({h:title,lv:0,p:[]});secs[secs.length-1].p.push(b)}}
   return secs.filter(s=>s.p.length).map(s=>({...s,hint:s.p.map(()=>null),pair:null}))}
+const readText=f=>f.text?f.text():new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)});
 const uid=()=>'my-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 $('#addTxt').onclick=()=>view('import');
 $('#nadd').onclick=()=>{const raw=$('#ntext').value.trim();if(!raw){$('#nmsg').textContent='先粘贴正文';return}const title=$('#ntitle').value.trim()||raw.split('\n')[0].slice(0,40);const lang=$('#nlang').value;
   const secs=parsePlain(raw,title,lang);if(!secs.length){$('#nmsg').textContent='没识别出段落';return}const t={id:uid(),title,lang,secs};MINE.push(t);saveMine();rebuild(t.id);si=0;store.set('si',0);$('#ntext').value='';$('#ntitle').value='';$('#nmsg').textContent=`已添加：${secs.length} 节，${secs.reduce((a,s)=>a+s.p.length,0)} 段`};
 $('#nfiles').onchange=async e=>{const files=[...e.target.files];let msg=[];const jsons=files.filter(f=>/\.json$/i.test(f.name));const audios=files.filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg)$/i.test(f.name));const imgs=files.filter(f=>f.type.startsWith('image/'));
   let target=T[ti]?T[ti].id:null;let pendingMap=null;
-  for(const f of jsons){try{const o=JSON.parse(await f.text());
+  for(const f of jsons){try{const parsed=JSON.parse(await readText(f));for(const o of (Array.isArray(parsed)?parsed:[parsed])){
       if(o.secs&&Array.isArray(o.secs)){const t={...o,id:(o.id&&!T.some(x=>x.id===o.id))?o.id:uid()};delete t.demo;t.secs.forEach(s=>{s.hint=s.hint||s.p.map(()=>null);s.pair=s.pair||null});MINE.push(t);target=t.id;msg.push('读本「'+t.title+'」')}
-      else if(o.para&&o.tracks){pendingMap=o}else msg.push(f.name+' 格式不认识')}catch(err){msg.push(f.name+' 不是有效 JSON')}}
-  if(target&&AUS[target]&&AUS[target].demo&&!jsons.length){msg.push('示例读本不能挂录音，请先导入你自己的读本');target=null}
+      else if(o.para&&o.tracks){pendingMap=o;if(o.text&&MINE.some(t=>t.id===o.text))target=o.text}else msg.push(f.name+' 格式不认识')}}catch(err){msg.push(f.name+' 不是有效 JSON')}}
+  if(target&&!MINE.some(t=>t.id===target)&&(audios.length||pendingMap||imgs.length)){msg.push('录音和导图要挂在你自己导入的读本上，请先导入读本并在左侧切换过去');target=null}
   if(target&&(audios.length||pendingMap)){const a=MYAU[target]||{tracks:[],para:{}};
     if(pendingMap){const order=pendingMap.tracks.map(t=>t.src);a.tracks=order.map(src=>a.tracks.find(t=>t.src===src)||{src,title:(pendingMap.tracks.find(t=>t.src===src)||{}).title||src});a.para=pendingMap.para;msg.push('对齐文件（'+Object.keys(a.para).length+' 段）')}
     for(const f of audios){let tr=a.tracks.find(t=>t.src===f.name);if(!tr){tr={src:f.name,title:f.name.replace(/\.[^.]+$/,'')};a.tracks.push(tr)}tr.url=URL.createObjectURL(f);await idbPut('audio:'+target+':'+f.name,f);msg.push('录音 '+f.name)}
